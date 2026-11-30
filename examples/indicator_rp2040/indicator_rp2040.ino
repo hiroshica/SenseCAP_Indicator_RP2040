@@ -325,6 +325,17 @@ void beep_on(void) {
   analogWrite(Buzzer, 0);
 }
 
+// 指定した長さ(ms)だけ1回鳴らす
+#define BEEP_MAX_MS 1000
+void beep_on_ms(uint32_t ms) {
+  if (ms > BEEP_MAX_MS) {
+    ms = BEEP_MAX_MS;
+  }
+  analogWrite(Buzzer, 127);
+  delay(ms);
+  analogWrite(Buzzer, 0);
+}
+
 bool beep_call = false;
 
 /************************ grove  ****************************/
@@ -367,7 +378,15 @@ void onPacketReceived(const uint8_t *buffer, size_t size) {
       }
     case PKT_TYPE_CMD_BEEP_ON:
       {
-        beep_call = true;
+        uint32_t ms = 0;
+        if (size >= 1 + sizeof(ms)) {
+          // 長さ(ms)の指定あり: 毎回その長さで鳴らす
+          memcpy(&ms, &buffer[1], sizeof(ms));
+          beep_on_ms(ms);
+        } else {
+          // 長さの指定なし: 従来の固定パターン
+          beep_call = true;
+        }
         break;
       }
     default:
@@ -514,7 +533,7 @@ void loop() {
   if(beep_call){
     if(beep_wait <= 0)
     {
-      if(beep_index > beep_max){
+      if(beep_index >= beep_max){
         beep_call = false;
         analogWrite(Buzzer, 0);
       }
