@@ -566,8 +566,9 @@ void loop() {
     grove_adc_get();
 
     sensor_data_send(PKT_TYPE_SENSOR_SCD41_CO2, (float)latest_co2);  //todo
-    sensor_data_send(PKT_TYPE_SENSOR_SHT41_TEMP, latest_temperature);
-    sensor_data_send(PKT_TYPE_SENSOR_SHT41_HUMIDITY, latest_humidity);
+    // AHT20の読み取りに失敗したときは、他のセンサーの値ではなく無効な値(NaN)を送る
+    sensor_data_send(PKT_TYPE_SENSOR_SHT41_TEMP, isAHTActive ? latest_temperature : NAN);
+    sensor_data_send(PKT_TYPE_SENSOR_SHT41_HUMIDITY, isAHTActive ? latest_humidity : NAN);
     sensor_data_send(PKT_TYPE_SENSOR_DPS310_PA, m_AtmosphericPressure);
 
 
